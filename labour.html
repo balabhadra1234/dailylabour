@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chakadola Mushroom - Wage Calculator</title>
+    <HTA:APPLICATION
+        ID="WageCalculator"
+        APPLICATIONNAME="Chakadola Mushroom Wage Calculator"
+        BORDER="thick"
+        BORDERSTYLE="raised"
+        CAPTION="yes"
+        ICON="calculator.ico"
+        MAXIMIZEBUTTON="yes"
+        MINIMIZEBUTTON="yes"
+        SHOWINTASKBAR="yes"
+        SINGLEINSTANCE="yes"
+        SYSMENU="yes"
+        WINDOWSTATE="normal"
+        INNERWIDTH="600"
+        INNERHEIGHT="700"
+        SCROLL="no"
+        SELECTION="no"
+    />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 50%, #CD853F 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fafbfc;
+            box-sizing: border-box;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #CD853F;
+            background: white;
+        }
+
+        .rate-display {
+            background: linear-gradient(135deg, #DEB887 0%, #D2B48C 100%);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-weight: 600;
+            color: #8B4513;
+            font-size: 13px;
+            display: none;
+        }
+
+        .info-text {
+            background: rgba(222, 184, 135, 0.2);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #8B4513;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            background: linear-gradient(135deg, #A0522D 0%, #CD853F 100%);
+        }
+
+        .results {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #F5DEB3 0%, #DEB887 100%);
+            border-radius: 10px;
+            display: none;
+            border: 2px solid #CD853F;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(139, 69, 19, 0.2);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 18px;
+            color: #8B4513;
+            background: rgba(139, 69, 19, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #8B4513;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: #A0522D;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: #666;
+            font-size: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            background: #6c757d;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍄 Chakadola Mushroom</h1>
+            <p>Labour Wage Calculator - Desktop Application</p>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-group">
+                <label for="gender">Worker Type:</label>
+                <select id="gender" onchange="updateRateDisplay()">
+                    <option value="">Select Worker Type</option>
+                    <option value="men">Men Workers</option>
+                    <option value="women">Women Workers</option>
+                </select>
+                <div id="rateDisplay" class="rate-display"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="regularDays">Regular Days Worked:</label>
+                <input type="number" id="regularDays" min="0" step="0.5" placeholder="Enter number of days worked">
+                <div class="info-text">
+                    <strong>Regular work:</strong> 8 hours per day<br>
+                    <strong>Rates:</strong> Men: ₹330/day | Women: ₹280/day
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="overtimeHours">Overtime Hours:</label>
+                <input type="number" id="overtimeHours" min="0" step="0.5" placeholder="Enter overtime hours">
+                <div class="info-text">
+                    <strong>Overtime rates:</strong> Men: ₹41.25/hour | Women: ₹35/hour
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="advance">Advance Payment (Deduction):</label>
+                <input type="number" id="advance" min="0" step="1" placeholder="Enter advance amount in ₹">
+                <div class="info-text">
+                    Amount to be deducted from final pay
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="workerName">Worker Name (Optional):</label>
+                <input type="text" id="workerName" placeholder="Enter worker name for PDF report" style="padding: 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 14px; background: #fafbfc; width: 100%; box-sizing: border-box;">
+            </div>
+
+            <div class="form-group">
+                <label for="workPeriod">Work Period (Optional):</label>
+                <input type="text" id="workPeriod" placeholder="e.g., Week 1-2 August 2025" style="padding: 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 14px; background: #fafbfc; width: 100%; box-sizing: border-box;">
+            </div>
+
+            <button class="calculate-btn" onclick="calculateWage()">
+                🍄 Calculate Mushroom Farm Wages
+            </button>
+
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="clearForm()">Clear Form</button>
+                <button class="btn-secondary" onclick="printResults()">Print Results</button>
+                <button class="btn-secondary" onclick="window.close()">Exit</button>
+            </div>
+
+            <div id="results" class="results">
+                <div class="result-item">
+                    <span class="result-label">Regular Days Pay:</span>
+                    <span class="result-value" id="regularPay">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Overtime Pay:</span>
+                    <span class="result-value" id="overtimePay">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Gross Total:</span>
+                    <span class="result-value" id="grossTotal">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Advance Deduction:</span>
+                    <span class="result-value" id="advanceDeduction">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Final Net Pay:</span>
+                    <span class="result-value" id="netPay">₹0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Chakadola Mushroom Farm Management System v1.0<br>
+            Windows Desktop Application
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        var rates = {
+            men: { daily: 330, hourly: 41.25 },
+            women: { daily: 280, hourly: 35 }
+        };
+
+        var lastCalculation = null;
+
+        function updateRateDisplay() {
+            var gender = document.getElementById('gender').value;
+            var rateDisplay = document.getElementById('rateDisplay');
+            
+            if (gender) {
+                var rate = rates[gender];
+                rateDisplay.innerHTML = 
+                    '<strong>Daily Rate:</strong> ₹' + rate.daily + ' (8 hours) | ' +
+                    '<strong>Overtime Rate:</strong> ₹' + rate.hourly + '/hour';
+                rateDisplay.style.display = 'block';
+            } else {
+                rateDisplay.style.display = 'none';
+            }
+        }
+
+        function calculateWage() {
+            var gender = document.getElementById('gender').value;
+            var regularDays = parseFloat(document.getElementById('regularDays').value) || 0;
+            var overtimeHours = parseFloat(document.getElementById('overtimeHours').value) || 0;
+            var advance = parseFloat(document.getElementById('advance').value) || 0;
+            var workerName = document.getElementById('workerName').value || 'Not Specified';
+            var workPeriod = document.getElementById('workPeriod').value || 'Current Period';
+
+            if (!gender) {
+                alert('Please select worker type (Men/Women)');
+                return;
+            }
+
+            var rate = rates[gender];
+            
+            // Calculate regular pay
+            var regularPay = regularDays * rate.daily;
+            
+            // Calculate overtime pay
+            var overtimePay = overtimeHours * rate.hourly;
+            
+            // Calculate totals
+            var grossTotal = regularPay + overtimePay;
+            var netPay = grossTotal - advance;
+
+            // Store calculation data for PDF
+            lastCalculation = {
+                workerName: workerName,
+                workPeriod: workPeriod,
+                workerType: gender,
+                regularDays: regularDays,
+                overtimeHours: overtimeHours,
+                advance: advance,
+                dailyRate: rate.daily,
+                hourlyRate: rate.hourly,
+                regularPay: regularPay,
+                overtimePay: overtimePay,
+                grossTotal: grossTotal,
+                netPay: netPay,
+                calculationDate: new Date().toLocaleDateString('en-IN'),
+                calculationTime: new Date().toLocaleTimeString('en-IN'),
+                totalHours: (regularDays * 8) + overtimeHours
+            };
+
+            // Display results
+            document.getElementById('regularPay').textContent = '₹' + regularPay.toFixed(2);
+            document.getElementById('overtimePay').textContent = '₹' + overtimePay.toFixed(2);
+            document.getElementById('grossTotal').textContent = '₹' + grossTotal.toFixed(2);
+            document.getElementById('advanceDeduction').textContent = '₹' + advance.toFixed(2);
+            document.getElementById('netPay').textContent = '₹' + netPay.toFixed(2);
+            
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function generateDetailedPDF() {
+            if (!lastCalculation) {
+                alert('Please calculate wages first before generating PDF report!');
+                return;
+            }
+
+            try {
+                var { jsPDF } = window.jspdf;
+                var doc = new jsPDF();
+
+                // PDF Header
+                doc.setFillColor(139, 69, 19);
+                doc.rect(0, 0, 210, 45, 'F');
+                
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(24);
+                doc.setFont(undefined, 'bold');
+                doc.text('🍄 CHAKADOLA MUSHROOM FARM', 105, 18, { align: 'center' });
+                
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'normal');
+                doc.text('DETAILED LABOUR WAGE REPORT', 105, 28, { align: 'center' });
+                doc.text('Farm Management System', 105, 38, { align: 'center' });
+
+                // Reset text color
+                doc.setTextColor(0, 0, 0);
+
+                // Report Details Section
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text('REPORT INFORMATION', 20, 65);
+                
+                doc.setFont(undefined, 'normal');
+                doc.text('Report Type: Detailed Wage Calculation', 20, 75);
+                doc.text('Generated On: ' + lastCalculation.calculationDate + ' at ' + lastCalculation.calculationTime, 20, 85);
+                doc.text('Report ID: DWR-' + Date.now().toString().substr(-8), 20, 95);
+
+                // Worker Information Section
+                doc.setFont(undefined, 'bold');
+                doc.text('WORKER INFORMATION', 20, 115);
+                
+                doc.setFont(undefined, 'normal');
+                doc.text('Worker Name: ' + lastCalculation.workerName, 20, 125);
+                doc.text('Worker Category: ' + (lastCalculation.workerType === 'men' ? 'Male Worker' : 'Female Worker'), 20, 135);
+                doc.text('Work Period: ' + lastCalculation.workPeriod, 20, 145);
+
+                // Rate Information
+                doc.setFont(undefined, 'bold');
+                doc.text('RATE STRUCTURE', 20, 165);
+                
+                doc.setFont(undefined, 'normal');
+                doc.text('Daily Rate (8 hours): ₹' + lastCalculation.dailyRate.toFixed(2), 20, 175);
+                doc.text('Overtime Rate (per hour): ₹' + lastCalculation.hourlyRate.toFixed(2), 20, 185);
+
+                // Work Summary
+                doc.setFont(undefined, 'bold');
+                doc.text('WORK SUMMARY', 20, 205);
+                
+                doc.setFont(undefined, 'normal');
+                doc.text('Regular Days Worked: ' + lastCalculation.regularDays + ' days', 20, 215);
+                doc.text('Regular Hours: ' + (lastCalculation.regularDays * 8) + ' hours', 20, 225);
+                doc.text('Overtime Hours: ' + lastCalculation.overtimeHours + ' hours', 20, 235);
+                doc.text('Total Working Hours: ' + lastCalculation.totalHours + ' hours', 20, 245);
+
+                // Detailed Calculation Table
+                doc.setFont(undefined, 'bold');
+                doc.text('DETAILED WAGE CALCULATION', 20, 265);
+
+                // Add a new page for detailed calculations
+                doc.addPage();
+                
+                // Page 2 Header
+                doc.setFillColor(139, 69, 19);
+                doc.rect(0, 0, 210, 25, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(16);
+                doc.text('WAGE CALCULATION BREAKDOWN', 105, 16, { align: 'center' });
+                doc.setTextColor(0, 0, 0);
+
+                // Detailed calculation table
+                var yPos = 50;
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text('EARNINGS BREAKDOWN:', 20, yPos);
+                
+                yPos += 20;
+                // Table header
+                doc.setFillColor(245, 222, 179);
+                doc.rect(20, yPos - 5, 170, 12, 'F');
+                doc.setFont(undefined, 'bold');
+                doc.text('Description', 25, yPos + 3);
+                doc.text('Calculation', 90, yPos + 3);
+                doc.text('Amount (₹)', 150, yPos + 3);
+
+                yPos += 20;
+                doc.setFont(undefined, 'normal');
+                
+                // Regular Pay breakdown
+                doc.text('Regular Days Pay', 25, yPos);
+                doc.text(lastCalculation.regularDays + ' days × ₹' + lastCalculation.dailyRate, 90, yPos);
+                doc.text('₹' + lastCalculation.regularPay.toFixed(2), 150, yPos);
+                yPos += 12;
+
+                // Overtime Pay breakdown
+                if (lastCalculation.overtimeHours > 0) {
+                    doc.text('Overtime Pay', 25, yPos);
+                    doc.text(lastCalculation.overtimeHours + ' hrs × ₹' + lastCalculation.hourlyRate, 90, yPos);
+                    doc.text('₹' + lastCalculation.overtimePay.toFixed(2), 150, yPos);
+                    yPos += 12;
+                }
+
+                // Gross Total
+                yPos += 10;
+                doc.setFillColor(220, 220, 220);
+                doc.rect(20, yPos - 5, 170, 12, 'F');
+                doc.setFont(undefined, 'bold');
+                doc.text('GROSS TOTAL EARNINGS', 25, yPos + 3);
+                doc.text('₹' + lastCalculation.grossTotal.toFixed(2), 150, yPos + 3);
+
+                // Deductions section
+                yPos += 30;
+                doc.setFont(undefined, 'bold');
+                doc.text('DEDUCTIONS:', 20, yPos);
+                
+                yPos += 20;
+                doc.setFillColor(245, 222, 179);
+                doc.rect(20, yPos - 5, 170, 12, 'F');
+                doc.text('Description', 25, yPos + 3);
+                doc.text('Amount (₹)', 150, yPos + 3);
+
+                yPos += 20;
+                doc.setFont(undefined, 'normal');
+                doc.text('Advance Payment', 25, yPos);
+                doc.text('₹' + lastCalculation.advance.toFixed(2), 150, yPos);
+
+                // Final Net Pay
+                yPos += 30;
+                doc.setFillColor(139, 69, 19);
+                doc.rect(20, yPos - 5, 170, 20, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont(undefined, 'bold');
+                doc.setFontSize(16);
+                doc.text('NET PAY AMOUNT', 25, yPos + 8);
+                doc.text('₹' + lastCalculation.netPay.toFixed(2), 150, yPos + 8);
+
+                // Summary box
+                doc.setTextColor(0, 0, 0);
+                yPos += 40;
+                doc.setFillColor(240, 240, 240);
+                doc.rect(20, yPos, 170, 40, 'F');
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                doc.text('SUMMARY:', 25, yPos + 10);
+                doc.text('• Total working hours: ' + lastCalculation.totalHours + ' hours', 25, yPos + 18);
+                doc.text('• Average daily earning: ₹' + (lastCalculation.grossTotal / (lastCalculation.regularDays || 1)).toFixed(2), 25, yPos + 26);
+                doc.text('• Effective hourly rate: ₹' + (lastCalculation.grossTotal / (lastCalculation.totalHours || 1)).toFixed(2), 25, yPos + 34);
+
+                // Footer
+                doc.setFontSize(8);
+                doc.setFont(undefined, 'italic');
+                doc.setTextColor(100, 100, 100);
+                doc.text('This is a computer-generated detailed wage report from Chakadola Mushroom Farm Management System v1.0', 105, 280, { align: 'center' });
+
+                // Generate filename
+                var filename = 'Detailed_Wage_Report_' + lastCalculation.workerName.replace(/\s+/g, '_') + '_' + 
+                              lastCalculation.calculationDate.replace(/\//g, '-') + '.pdf';
+
+                doc.save(filename);
+                alert('Detailed PDF report generated successfully!\nFile: ' + filename);
+
+            } catch (error) {
+                console.error('PDF generation error:', error);
+                alert('Error generating detailed PDF. Please try the summary version.');
+            }
+        }
+
+        function generateSummaryPDF() {
+            if (!lastCalculation) {
+                alert('Please calculate wages first!');
+                return;
+            }
+
+            try {
+                var { jsPDF } = window.jspdf;
+                var doc = new jsPDF();
+
+                // Simple header
+                doc.setFillColor(139, 69, 19);
+                doc.rect(0, 0, 210, 35, 'F');
+                
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(20);
+                doc.text('🍄 CHAKADOLA MUSHROOM FARM', 105, 20, { align: 'center' });
+                doc.setFontSize(12);
+                doc.text('WAGE SUMMARY REPORT', 105, 30, { align: 'center' });
+
+                doc.setTextColor(0, 0, 0);
+
+                // Summary content
+                var yPos = 60;
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('WAGE SUMMARY', 20, yPos);
+
+                yPos += 20;
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'normal');
+                doc.text('Worker: ' + lastCalculation.workerName, 20, yPos);
+                yPos += 10;
+                doc.text('Period: ' + lastCalculation.workPeriod, 20, yPos);
+                yPos += 10;
+                doc.text('Date: ' + lastCalculation.calculationDate, 20, yPos);
+
+                yPos += 25;
+                doc.setFont(undefined, 'bold');
+                doc.text('CALCULATION:', 20, yPos);
+                
+                yPos += 15;
+                doc.setFont(undefined, 'normal');
+                doc.text('Days Worked: ' + lastCalculation.regularDays, 20, yPos);
+                yPos += 8;
+                doc.text('Overtime Hours: ' + lastCalculation.overtimeHours, 20, yPos);
+                yPos += 8;
+                doc.text('Gross Pay: ₹' + lastCalculation.grossTotal.toFixed(2), 20, yPos);
+                yPos += 8;
+                doc.text('Advance: ₹' + lastCalculation.advance.toFixed(2), 20, yPos);
+
+                yPos += 20;
+                doc.setFillColor(245, 222, 179);
+                doc.rect(20, yPos - 5, 100, 15, 'F');
+                doc.setFont(undefined, 'bold');
+                doc.setFontSize(16);
+                doc.text('NET PAY: ₹' + lastCalculation.netPay.toFixed(2), 25, yPos + 5);
+
+                var filename = 'Summary_' + lastCalculation.workerName.replace(/\s+/g, '_') + '_' + 
+                              lastCalculation.calculationDate.replace(/\//g, '-') + '.pdf';
+
+                doc.save(filename);
+                alert('Summary PDF generated: ' + filename);
+
+            } catch (error) {
+                alert('Error generating summary PDF.');
+            }
+        }
+
+        function generatePayslip() {
+            if (!lastCalculation) {
+                alert('Please calculate wages first!');
+                return;
+            }
+
+            try {
+                var { jsPDF } = window.jspdf;
+                var doc = new jsPDF();
+
+                // Payslip header
+                doc.setFillColor(139, 69, 19);
+                doc.rect(0, 0, 210, 40, 'F');
+                
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(18);
+                doc.text('PAYSLIP', 105, 25, { align: 'center' });
+
+                doc.setTextColor(0, 0, 0);
+                doc.setFontSize(10);
+
+                // Payslip content in standard format
+                var yPos = 60;
+                doc.text('CHAKADOLA MUSHROOM FARM', 20, yPos);
+                yPos += 10;
+                doc.text('Employee: ' + lastCalculation.workerName, 20, yPos);
+                doc.text('Pay Date: ' + lastCalculation.calculationDate, 120, yPos);
+                yPos += 10;
+                doc.text('Period: ' + lastCalculation.workPeriod, 20, yPos);
+
+                yPos += 20;
+                doc.line(20, yPos, 190, yPos);
+                yPos += 10;
+
+                doc.text('EARNINGS', 20, yPos);
+                doc.text('AMOUNT', 150, yPos);
+                yPos += 10;
+                doc.line(20, yPos, 190, yPos);
+
+                yPos += 10;
+                doc.text('Basic Pay (' + lastCalculation.regularDays + ' days)', 20, yPos);
+                doc.text('₹' + lastCalculation.regularPay.toFixed(2), 150, yPos);
+                yPos += 8;
+                doc.text('Overtime Pay (' + lastCalculation.overtimeHours + ' hrs)', 20, yPos);
+                doc.text('₹' + lastCalculation.overtimePay.toFixed(2), 150, yPos);
+
+                yPos += 10;
+                doc.line(20, yPos, 190, yPos);
+                yPos += 8;
+                doc.setFont(undefined, 'bold');
+                doc.text('GROSS PAY', 20, yPos);
+                doc.text('₹' + lastCalculation.grossTotal.toFixed(2), 150, yPos);
+
+                yPos += 15;
+                doc.setFont(undefined, 'normal');
+                doc.text('DEDUCTIONS', 20, yPos);
+                yPos += 8;
+                doc.text('Advance Payment', 20, yPos);
+                doc.text('₹' + lastCalculation.advance.toFixed(2), 150, yPos);
+
+                yPos += 15;
+                doc.line(20, yPos, 190, yPos);
+                yPos += 8;
+                doc.setFont(undefined, 'bold');
+                doc.setFontSize(14);
+                doc.text('NET PAY', 20, yPos);
+                doc.text('₹' + lastCalculation.netPay.toFixed(2), 150, yPos);
+
+                var filename = 'Payslip_' + lastCalculation.workerName.replace(/\s+/g, '_') + '_' + 
+                              lastCalculation.calculationDate.replace(/\//g, '-') + '.pdf';
+
+                doc.save(filename);
+                alert('Payslip generated: ' + filename);
+
+            } catch (error) {
+                alert('Error generating payslip.');
+            }
+        }
+
+        function exportData() {
+            if (!lastCalculation) {
+                alert('Please calculate wages first!');
+                return;
+            }
+
+            // Create CSV data
+            var csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Chakadola Mushroom Farm - Wage Data Export\n";
+            csvContent += "Generated on," + lastCalculation.calculationDate + " " + lastCalculation.calculationTime + "\n\n";
+            csvContent += "Worker Name," + lastCalculation.workerName + "\n";
+            csvContent += "Work Period," + lastCalculation.workPeriod + "\n";
+            csvContent += "Worker Type," + lastCalculation.workerType + "\n";
+            csvContent += "Regular Days," + lastCalculation.regularDays + "\n";
+            csvContent += "Overtime Hours," + lastCalculation.overtimeHours + "\n";
+            csvContent += "Daily Rate," + lastCalculation.dailyRate + "\n";
+            csvContent += "Hourly Rate," + lastCalculation.hourlyRate + "\n";
+            csvContent += "Regular Pay," + lastCalculation.regularPay + "\n";
+            csvContent += "Overtime Pay," + lastCalculation.overtimePay + "\n";
+            csvContent += "Gross Total," + lastCalculation.grossTotal + "\n";
+            csvContent += "Advance Deduction," + lastCalculation.advance + "\n";
+            csvContent += "Net Pay," + lastCalculation.netPay + "\n";
+
+            var encodedUri = encodeURI(csvContent);
+            var link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "wage_data_" + lastCalculation.calculationDate.replace(/\//g, '-') + ".csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            alert('Wage data exported to CSV file successfully!');
+        }FontSize(10);
+                doc.setFont(undefined, 'italic');
+                doc.setTextColor(100, 100, 100);
+                doc.text('This is a computer-generated wage calculation report.', 105, 280, { align: 'center' });
+                doc.text('Chakadola Mushroom Farm Management System v1.0', 105, 290, { align: 'center' });
+
+                // Generate filename with date and worker type
+                var filename = 'Wage_Report_' + lastCalculation.workerType + '_' + 
+                              lastCalculation.calculationDate.replace(/\//g, '-') + '.pdf';
+
+                // Save the PDF
+                doc.save(filename);
+                
+                alert('PDF report generated successfully!\nFile saved as: ' + filename);
+
+            } catch (error) {
+                console.error('PDF generation error:', error);
+                alert('Error generating PDF. Please try again or use the print option.');
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('gender').value = '';
+            document.getElementById('regularDays').value = '';
+            document.getElementById('overtimeHours').value = '';
+            document.getElementById('advance').value = '';
+            document.getElementById('workerName').value = '';
+            document.getElementById('workPeriod').value = '';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('rateDisplay').style.display = 'none';
+            lastCalculation = null;
+        }
+
+        function printResults() {
+            if (document.getElementById('results').style.display === 'none') {
+                alert('Please calculate wages first before printing!');
+                return;
+            }
+            window.print();
+        }
+
+        // Allow Enter key to calculate
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateWage();
+            }
+        });
+
+        // Welcome message
+        window.onload = function() {
+            alert('Welcome to Chakadola Mushroom Farm Wage Calculator!\n\nDesktop Application v2.0\n\nNew Features:\n✓ Detailed PDF Reports\n✓ Summary PDF Reports\n✓ Professional Payslips\n✓ Data Export (CSV)\n✓ Worker Name & Period Tracking');
+        };
+    </script>
+</body>
+</html>
